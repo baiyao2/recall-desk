@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RecallDesk — Support agents that never solve the same problem twice</title>
+<style>
+  :root{
+    --bg:#0b1220; --panel:#111a2e; --panel2:#0f1729; --line:#1f2b45; --text:#e6edf7; --muted:#8fa0bd;
+    --teal:#2dd4bf; --teal-dim:#134e4a; --amber:#fbbf24; --red:#f87171; --green:#34d399; --blue:#60a5fa; --violet:#a78bfa;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:"Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 15% -10%,#12233f 0%,var(--bg) 55%);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.45}
+  header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);background:rgba(11,18,32,.85);backdrop-filter:blur(8px);position:sticky;top:0;z-index:10}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:.2px}
+  .logo .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--teal),#2563eb);display:grid;place-items:center;color:#04121a;font-weight:900}
+  .tag{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
+  .pill{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .pill.live{color:var(--teal);border-color:#134e4a;background:#0b2b28}
+  .pill.mock{color:var(--amber);border-color:#4a3a12;background:#2a2110}
+  .spacer{flex:1}
+  button{font-family:inherit;font-size:13px;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#16223b;color:var(--text);padding:7px 12px;transition:.15s}
+  button:hover{border-color:#33507f;background:#1b2a47}
+  button.primary{background:linear-gradient(135deg,#0d9488,#0f766e);border-color:#0f766e;color:#fff;font-weight:600}
+  button.primary:hover{filter:brightness(1.1)}
+  button.ghost{background:transparent}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  main{display:grid;grid-template-columns:300px minmax(0,1fr) 360px;gap:16px;padding:16px 20px 40px;max-width:1680px;margin:0 auto}
+  .col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:14px;padding:14px}
+  .card h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);font-weight:700}
+  .ticket{width:100%;text-align:left;border:1px solid var(--line);background:#0f1a30;border-radius:10px;padding:10px;margin-bottom:8px;cursor:pointer}
+  .ticket:hover{border-color:#33507f}
+  .ticket.active{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset}
+  .ticket .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .ticket .id{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .ticket .txt{font-size:12.5px;color:#c9d6ea;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+  .b-new{background:#1e293b;color:#94a3b8}
+  .b-escalated_human{background:#3b2408;color:var(--amber)}
+  .b-resolved_auto{background:#062e24;color:var(--green)}
+  .b-resolved_human{background:#0b2b4a;color:var(--blue)}
+  textarea,input[type=text]{width:100%;background:#0a1324;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px;resize:vertical}
+  textarea:focus,input:focus{outline:none;border-color:var(--teal)}
+  .samples{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .samples button{text-align:left;font-size:12px;padding:7px 9px}
+  .msg{background:#0a1324;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+  .chip{font-size:12px;padding:3px 9px;border-radius:999px;background:#14213a;border:1px solid var(--line);color:#c7d5ea}
+  .chip b{color:#fff;font-weight:600}
+  .step{border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-top:10px;background:#0d172b}
+  .step .who{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+  .dot.amber{background:var(--amber)} .dot.blue{background:var(--blue)} .dot.violet{background:var(--violet)} .dot.green{background:var(--green)}
+  .step .sub{color:var(--muted);font-size:12px;margin-left:16px}
+  .hits{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+  .hit{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;background:#0a1324;border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+  .hit .score{font-family:var(--mono);font-size:11px;color:var(--teal);min-width:42px}
+  .hit .bucket{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);min-width:96px}
+  .hit .snip{color:#c9d6ea;flex:1}
+  .gap{background:#2a1c08;border:1px solid #5b3d0e;color:#fcd34d;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-top:8px}
+  .ok{background:#062e24;border:1px solid #0f5c4a;color:#6ee7b7;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-top:8px}
+  .reply{white-space:pre-wrap;background:#0a1324;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13.5px;margin-top:8px}
+  .cites{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .cite{font-size:11.5px;padding:2px 8px;border-radius:999px;background:#0b2b28;border:1px solid #134e4a;color:var(--teal)}
+  .form-row{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .form-row label{font-size:12px;color:var(--muted)}
+  .kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:12.5px}
+  .kv .k{color:var(--muted)} .kv .v{font-family:var(--mono);text-align:right}
+  .bar{height:8px;border-radius:999px;background:#1b2a47;overflow:hidden;margin-top:4px}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#3b82f6)}
+  .list{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+  .list .item{background:#0a1324;border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+  .list .item .t{color:#dbe6f5} .list .item .s{color:var(--muted);font-size:11.5px;margin-top:2px}
+  .promoted{border-color:#134e4a!important;background:#082421!important}
+  .big{font-size:26px;font-weight:800;letter-spacing:-.5px}
+  .metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .metric{background:#0a1324;border:1px solid var(--line);border-radius:10px;padding:10px}
+  .metric .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .metric .v{font-size:19px;font-weight:800;margin-top:2px}
+  .metric .v.green{color:var(--green)} .metric .v.teal{color:var(--teal)} .metric .v.amber{color:var(--amber)}
+  .muted{color:var(--muted)}
+  .empty{color:var(--muted);font-size:13px;padding:18px 6px;text-align:center}
+  code{font-family:var(--mono);font-size:12px;background:#0a1324;padding:1px 5px;border-radius:5px;color:#a5f3fc}
+  @media (max-width:1200px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="mark">R</span> RecallDesk <span class="tag">Built on Meko</span></div>
+  <span class="pill" id="modePill">…</span>
+  <span class="tag" id="tagline">Support agents that never solve the same problem twice</span>
+  <div class="spacer"></div>
+  <button class="ghost" id="refreshBtn">Refresh</button>
+  <button class="ghost" id="resetBtn" title="Clear tickets & Meko mock state (restart server)">Reset demo</button>
+</header>
+
+<main>
+  <!-- LEFT: inbox -->
+  <div class="col">
+    <div class="card">
+      <h3>Inbox</h3>
+      <div id="tickets"><div class="empty">No tickets yet. Load a sample below.</div></div>
+    </div>
+    <div class="card">
+      <h3>New ticket</h3>
+      <textarea id="ticketText" rows="4" placeholder="Paste a customer message…"></textarea>
+      <div class="samples">
+        <button data-sample="1">Sample 1 · UPI debited, order pending (new issue)</button>
+        <button data-sample="2">Sample 2 · Same issue, new session (Agent B)</button>
+        <button data-sample="3">Sample 3 · Delayed delivery (P2)</button>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:8px">
+        <button class="primary" id="runBtn" style="flex:1">Run agents</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER: ticket detail -->
+  <div class="col">
+    <div class="card" id="detail"><div class="empty">Select a ticket or run a sample to see the agent pipeline.</div></div>
+  </div>
+
+  <!-- RIGHT: Meko + metrics -->
+  <div class="col">
+    <div class="card">
+      <h3>Metrics</h3>
+      <div class="metric-grid" id="metrics"><div class="empty" style="grid-column:1/-1">Run a ticket to see token savings.</div></div>
+    </div>
+    <div class="card">
+      <h3>Meko datapack · recall-desk</h3>
+      <div id="meko"><div class="empty">Loading…</div></div>
+    </div>
+  </div>
+</main>
+
+<script>
+const SAMPLES = {
+  1: "I paid ₹1,499 via UPI 30 minutes ago. Money left my account, but my order still shows 'Payment pending'. Support keeps telling me to wait. Order SW-88231.",
+  2: "UPI was debited but my order isn't confirmed. Order SW-88231. Please help.",
+  3: "My order SW-88240 was supposed to arrive 3 days ago and the tracking hasn't moved. This is really frustrating.",
+};
+let state = { tickets: [], traces: [], usage: [], meko: {} };
+let selected = null;
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+  return j;
+}
+function esc(s){ return String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c])); }
+function fmtMs(ms){ return ms >= 1000 ? (ms/1000).toFixed(1)+"s" : Math.round(ms)+"ms"; }
+
+async function load(keepSelected = true) {
+  state = await api("/api/state");
+  const pill = document.getElementById("modePill");
+  pill.textContent = state.mode === "live" ? "LIVE · Meko Cloud" : "MOCK · offline Meko";
+  pill.className = "pill " + (state.mode === "live" ? "live" : "mock");
+  if (!keepSelected && state.tickets.length) selected = state.tickets[state.tickets.length - 1].id;
+  if (!selected && state.tickets.length) selected = state.tickets[state.tickets.length - 1].id;
+  render();
+}
+
+function render() {
+  // tickets
+  const tl = document.getElementById("tickets");
+  if (!state.tickets.length) tl.innerHTML = '<div class="empty">No tickets yet. Load a sample below.</div>';
+  else tl.innerHTML = state.tickets.map(t => `
+    <div class="ticket ${t.id === selected ? "active" : ""}" onclick="selectTicket('${esc(t.id)}')">
+      <div class="row"><span class="id">#${esc(t.id)} · ${esc(t.channel || "Chat")}</span><span class="badge b-${esc(t.status)}">${statusLabel(t.status)}</span></div>
+      <div class="txt">${esc(t.text)}</div>
+    </div>`).join("");
+  renderDetail();
+  renderMetrics();
+  renderMeko();
+}
+
+function statusLabel(s){ return ({ new:"New", escalated_human:"Escalated to human", resolved_human:"Resolved · learned", resolved_auto:"Resolved · reused memory" })[s] || s; }
+window.selectTicket = (id) => { selected = id; render(); };
+
+function renderDetail() {
+  const el = document.getElementById("detail");
+  const t = state.tickets.find(x => x.id === selected);
+  if (!t) { el.innerHTML = '<div class="empty">Select a ticket or run a sample to see the agent pipeline.</div>'; return; }
+  const tr = [...state.traces].reverse().find(x => x.ticket_id === t.id) || {};
+  const steps = tr.steps || [];
+  const tri = steps.find(s => s.agent === "triage-agent");
+  const res = steps.find(s => s.agent === "resolver-agent" && s.action === "context_search");
+  const draft = steps.find(s => s.agent === "resolver-agent" && (s.action === "draft_reply" || s.action === "detect_gap"));
+  const qa = steps.find(s => s.agent === "policy-agent");
+  const cur = steps.find(s => s.agent === "curator-agent");
+  let html = `
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <h2 style="margin:0;font-size:18px">Ticket #${esc(t.id)}</h2>
+      <span class="badge b-${esc(t.status)}">${statusLabel(t.status)}</span>
+      <span class="muted" style="font-size:12px">${esc(t.customer || "")} · ${esc(t.channel || "")} · ${new Date(t.created_at).toLocaleTimeString()}</span>
+    </div>
+    <div class="msg" style="margin-top:10px">${esc(t.text)}</div>
+    ${t.triage ? `<div class="meta">
+      <span class="chip">intent <b>${esc(t.triage.intent)}</b></span>
+      <span class="chip">priority <b>${esc(t.triage.priority)}</b></span>
+      <span class="chip">sentiment <b>${esc(t.triage.sentiment)}</b></span>
+      ${t.triage.entities?.order_id ? `<span class="chip">order <b>${esc(t.triage.entities.order_id)}</b></span>` : ""}
+      ${t.metrics ? `<span class="chip">search <b>${fmtMs(t.metrics.search_ms)}</b></span><span class="chip">total <b>${fmtMs(t.metrics.total_ms)}</b></span>` : ""}${t.metrics?.meko_tokens_saved != null ? `<span class="chip">Meko token_savings <b>${Number(t.metrics.meko_tokens_saved).toLocaleString()}</b></span>` : ""}
+    </div>` : ""}`;
+
+  if (tri) html += step("triage-agent", "Triage", "teal", `<div class="sub">Classified intent, priority, sentiment and extracted entities (order ID / UTR).</div>`);
+  if (res) {
+    const hits = (res.hits || []).map(h => `<div class="hit"><span class="score">${h.score.toFixed(2)}</span><span class="bucket">${esc(h.bucket)}${h.source_type && h.source_type !== h.bucket ? " · " + esc(h.source_type) : ""}</span><span class="snip"><b>${esc(h.title)}</b> — ${esc(h.snippet)}</span></div>`).join("");
+    html += step("resolver-agent", "Resolver · <code>context_search</code>", "teal", `
+      <div class="sub">query: “${esc(res.query)}” · match_quality: <b style="color:${res.match_quality === "high" ? "var(--green)" : res.match_quality === "medium" ? "var(--amber)" : "var(--red)"}">${esc(res.match_quality)}</b></div>
+      <div class="meta"><span class="chip">memory <b>${res.buckets.memory}</b></span><span class="chip">knowledge_base <b>${res.buckets.knowledge_base}</b></span><span class="chip">conversation <b>${res.buckets.conversation}</b></span></div>
+      <div class="hits">${hits || '<div class="muted" style="font-size:12px">No hits returned.</div>'}</div>
+      ${t.gap ? `<div class="gap">⚠ Gap detected: ${esc(t.gap)} → escalated to <b>${esc(t.escalate_to)}</b></div>` : ""}
+      ${t.reply ? `<div class="reply">${esc(t.reply)}</div>` : ""}
+      ${(t.citations || []).length ? `<div class="cites">${t.citations.map(c => `<span class="cite">${esc(c.type)} · ${esc(c.title)} · ${Number(c.score || 0).toFixed(2)}</span>`).join("")}</div>` : ""}
+    `);
+  }
+  if (qa) html += step("policy-agent", "Policy / QA · <code>knowledgebase_search</code>", "violet", `<div class="sub">${qa.passed ? "✅ Passed" : "⛔ Blocked"} — ${qa.checks.map(c => `${c.passed ? "✓" : "✗"} ${c.name.replaceAll("_"," ")}`).join(" · ")}</div>`);
+
+  if (t.status === "escalated_human") {
+    html += `<div class="step" style="border-color:#5b3d0e">
+      <div class="who"><span class="dot amber"></span> Human resolution (Meera) → Curator</div>
+      <div class="sub">Resolve the novel issue, then save it to Meko's Collective Memory so every agent reuses it.</div>
+      <div class="form-row"><label>Root cause</label><input type="text" id="rc" value="UPI PSP settlement delay: payment was authorized but not captured; order stayed Payment pending." /></div>
+      <div class="form-row"><label>Verified fix</label><input type="text" id="fx" value="Check UTR in Razorpay → status 'authorized' not captured → trigger capture → confirm order in OMS within 24h; if 'failed', share reversal ref (3–5 business days)." /></div>
+      <div style="margin-top:10px"><button class="primary" onclick="saveLearning('${esc(t.id)}')">Save learning & promote to Collective Memory</button></div>
+    </div>`;
+  }
+  if (t.status === "resolved_human" && t.resolution) {
+    const acts = (cur?.steps?.[0]?.actions || []).map(a => `<span class="chip">${a.ok ? "✓" : "✗"} <code>${esc(a.tool)}</code></span>`).join("");
+    html += step("curator-agent", "Curator · saved & promoted to Collective Memory", "blue", `
+      <div class="meta">${acts}</div>
+      <div class="reply">${esc(t.lesson || "")}</div>
+      <div class="meta"><span class="chip">memory_id <b>${esc(t.resolution.memory_id || "")}</b></span><span class="chip">artifact <b>${esc((t.resolution.artifact_hash || "").slice(0,12))}</b></span><span class="chip">conversation <b>${esc(t.resolution.conversation_id || "")}</b></span></div>
+      <div class="sub" style="margin-top:8px">Now run Sample 2 in a new session — Agent B will reuse this memory.</div>
+    `);
+  }
+  if (t.status === "resolved_auto") {
+    html += `<div class="ok">✅ Resolved automatically by reusing shared memory — no human needed. Tokens: ${t.metrics.meko_tokens.toLocaleString()} vs baseline ${t.metrics.baseline_tokens.toLocaleString()} (−${t.metrics.saved_pct}%).</div>`;
+  }
+  el.innerHTML = html;
+}
+
+function step(who, title, color, body) {
+  return `<div class="step"><div class="who"><span class="dot ${color}"></span>${esc(who)} <span class="muted" style="font-weight:400">·</span> <span style="font-weight:600">${title}</span></div>${body}</div>`;
+}
+
+function renderMetrics() {
+  const el = document.getElementById("metrics");
+  const withM = state.tickets.filter(t => t.metrics);
+  if (!withM.length) { el.innerHTML = '<div class="empty" style="grid-column:1/-1">Run a ticket to see token savings.</div>'; return; }
+  const last = withM[withM.length - 1];
+  const avgSaved = Math.round(withM.reduce((n, t) => n + t.metrics.saved_pct, 0) / withM.length);
+  const auto = state.tickets.filter(t => t.status === "resolved_auto").length;
+  const human = state.tickets.filter(t => t.status === "resolved_human").length;
+  el.innerHTML = `
+    <div class="metric"><div class="l">Last ticket tokens</div><div class="v teal">${last.metrics.meko_tokens.toLocaleString()}</div><div class="muted" style="font-size:11.5px">baseline ${last.metrics.baseline_tokens.toLocaleString()}</div></div>
+    <div class="metric"><div class="l">Saved vs baseline</div><div class="v green">−${last.metrics.saved_pct}%</div><div class="bar"><i style="width:${100 - last.metrics.saved_pct}%"></i></div></div>
+    <div class="metric"><div class="l">Avg saved</div><div class="v">−${avgSaved}%</div><div class="muted" style="font-size:11.5px">${withM.length} ticket(s)</div></div>
+    <div class="metric"><div class="l">Search latency</div><div class="v">${fmtMs(last.metrics.search_ms)}</div><div class="muted" style="font-size:11.5px">context_search</div></div>
+    <div class="metric"><div class="l">Reused memory</div><div class="v">${auto}</div><div class="muted" style="font-size:11.5px">auto-resolved</div></div>
+    <div class="metric"><div class="l">Human resolved</div><div class="v">${human}</div><div class="muted" style="font-size:11.5px">learned & promoted</div></div>`;
+}
+
+function renderMeko() {
+  const el = document.getElementById("meko");
+  const m = state.meko || {};
+  if (m.live && !(m.knowledge || []).length) { el.innerHTML = '<div class="muted" style="font-size:12.5px">Live Meko Cloud — knowledge base is being seeded on the first ticket.</div>'; return; }
+  const liveTag = m.live ? '<div class="muted" style="font-size:11.5px;margin-bottom:8px">Live Meko Cloud · datapack <code>' + esc(m.datapack || "recall-desk") + '</code></div>' : "";
+  const kb = (m.knowledge || []).map(d => `<div class="item"><div class="t">📄 ${esc(d.title)}</div></div>`).join("");
+  const mems = (m.memories || []).map(x => `<div class="item ${x.promoted ? "promoted" : ""}"><div class="t">${x.promoted ? "🌐 Collective Memory" : "🧠 Private memory"} · <code>${esc(x.id)}</code></div><div class="s">${esc(x.text)}…</div></div>`).join("") || '<div class="muted" style="font-size:12px">No memories yet — resolve Ticket #1 as human to create one.</div>';
+  const convs = (m.conversations || []).map(c => `<div class="item"><div class="t">💬 ${esc(c.title)}</div><div class="s"><code>${esc(c.id)}</code> · ${c.messages} message(s)</div></div>`).join("") || '<div class="muted" style="font-size:12px">No conversations yet.</div>';
+  const arts = (m.artifacts || []).map(a => `<div class="item"><div class="t">📦 ${esc(a.filename)}</div><div class="s">sha256 ${esc(a.hash)}… · ${a.bytes} bytes</div></div>`).join("") || '<div class="muted" style="font-size:12px">No artifacts yet.</div>';
+  el.innerHTML = `${liveTag}
+    <div class="kv" style="margin-bottom:10px"><span class="k">tool calls</span><span class="v">${m.tool_calls ?? 0}</span><span class="k">token usage records</span><span class="v">${m.token_usage ?? 0}</span></div>
+    <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:8px 0 4px">Knowledge base · ${(m.knowledge||[]).length}</div><div class="list">${kb}</div>
+    <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:12px 0 4px">Memories · ${(m.memories||[]).length}</div><div class="list">${mems}</div>
+    <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:12px 0 4px">Conversations · ${(m.conversations||[]).length}</div><div class="list">${convs}</div>
+    <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:12px 0 4px">Artifacts · ${(m.artifacts||[]).length}</div><div class="list">${arts}</div>`;
+}
+
+window.saveLearning = async (id) => {
+  const rc = document.getElementById("rc").value.trim();
+  const fx = document.getElementById("fx").value.trim();
+  const btn = event.target; btn.disabled = true; btn.textContent = "Curator is saving…";
+  try {
+    await api(`/api/tickets/${encodeURIComponent(id)}/resolve`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ root_cause: rc, fix: fx }) });
+    await load();
+  } catch (e) { alert("Failed: " + e.message); btn.disabled = false; }
+};
+
+document.getElementById("runBtn").onclick = async () => {
+  const text = document.getElementById("ticketText").value.trim();
+  if (!text) return;
+  const btn = document.getElementById("runBtn"); btn.disabled = true; btn.textContent = "Agents running…";
+  try {
+    const r = await api("/api/tickets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    selected = r.ticket.id;
+    document.getElementById("ticketText").value = "";
+    await load();
+  } catch (e) { alert("Failed: " + e.message); }
+  btn.disabled = false; btn.textContent = "Run agents";
+};
+document.querySelectorAll("[data-sample]").forEach(b => b.onclick = () => { document.getElementById("ticketText").value = SAMPLES[b.dataset.sample]; });
+document.getElementById("refreshBtn").onclick = () => load();
+document.getElementById("resetBtn").onclick = async () => { await api("/api/reset", { method: "POST" }); alert("State cleared. Restart the server (Ctrl+C then npm start) to reload."); };
+
+load();
+setInterval(() => { if (!document.querySelector("button:disabled")) load(); }, 4000);
+</script>
+</body>
+</html>

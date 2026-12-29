@@ -1,0 +1,13 @@
+{
+  "name": "recall-desk",
+  "version": "1.0.0",
+  "description": "RecallDesk — multi-agent support desk on Meko: one agent learns, every agent knows.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "demo": "node scripts/demo-cli.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
