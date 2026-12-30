@@ -1,0 +1,219 @@
+1
+00:00:00,350 --> 00:00:04,065
+Support teams solve the same problem every day —
+
+2
+00:00:04,065 --> 00:00:08,477
+and then forget how they solved it. New agent. New shift.
+
+3
+00:00:08,477 --> 00:00:10,258
+New chat. Back to zero.
+
+4
+00:00:11,150 --> 00:00:13,240
+Every new ticket starts from zero.
+
+5
+00:00:13,240 --> 00:00:16,192
+Knowledge lives in old chats, in someone's head,
+
+6
+00:00:16,192 --> 00:00:18,097
+or in a runbook nobody updated.
+
+7
+00:00:18,097 --> 00:00:21,663
+Agents re-learn the same fix, customers repeat themselves,
+
+8
+00:00:21,663 --> 00:00:26,152
+and token bills grow with every bit of history you stuff into the prompt.
+
+9
+00:00:27,150 --> 00:00:31,050
+Meet RecallDesk — a multi-agent support desk built on Meko.
+
+10
+00:00:31,050 --> 00:00:33,100
+Four agents share one datapack.
+
+11
+00:00:33,100 --> 00:00:35,546
+Meko gives them one governed context:
+
+12
+00:00:35,546 --> 00:00:39,050
+conversations, memories, a knowledge base, artifacts,
+
+13
+00:00:39,050 --> 00:00:42,157
+and decision traces — through one MCP endpoint.
+
+14
+00:00:44,150 --> 00:00:48,517
+We start by loading the team's runbooks into Meko's knowledge base.
+
+15
+00:00:48,517 --> 00:00:52,297
+Six documents — refunds, UPI payments, shipping, warranty,
+
+16
+00:00:52,297 --> 00:00:56,207
+escalation and tone — indexed and searchable by every agent.
+
+17
+00:00:57,150 --> 00:00:59,570
+Ticket #1. A customer paid by UPI.
+
+18
+00:00:59,570 --> 00:01:03,484
+Money left the account, but the order is still pending.
+
+19
+00:01:03,484 --> 00:01:05,263
+Watch what the agents do.
+
+20
+00:01:07,150 --> 00:01:10,890
+Triage flags this as a high-priority billing issue.
+
+21
+00:01:10,890 --> 00:01:13,603
+Resolver searches Meko across memory,
+
+22
+00:01:13,603 --> 00:01:16,023
+knowledge and past conversations.
+
+23
+00:01:16,023 --> 00:01:19,103
+It finds the general UPI runbook at 0.66 —
+
+24
+00:01:19,103 --> 00:01:23,502
+but no memory or past conversation about this exact failure.
+
+25
+00:01:23,502 --> 00:01:25,556
+So it does something honest:
+
+26
+00:01:25,556 --> 00:01:28,635
+it names the gap and escalates to a human.
+
+27
+00:01:29,550 --> 00:01:33,639
+Meera, the human agent, checks the UTR, triggers the capture,
+
+28
+00:01:33,639 --> 00:01:36,723
+confirms the order — and clicks Save learning.
+
+29
+00:01:39,550 --> 00:01:42,507
+The Curator agent turns that fix into durable memory,
+
+30
+00:01:42,507 --> 00:01:44,236
+stores the diagnostic artifact,
+
+31
+00:01:44,236 --> 00:01:47,584
+saves the full turn with reasoning, records the token cost —
+
+32
+00:01:47,584 --> 00:01:50,596
+and promotes the lesson into Meko's Collective Memory,
+
+33
+00:01:50,596 --> 00:01:52,772
+so every agent and teammate can use it.
+
+34
+00:01:56,550 --> 00:01:56,995
+Later,
+
+35
+00:01:56,995 --> 00:02:01,810
+a different agent picks up a new ticket with the same root cause.
+
+36
+00:02:01,810 --> 00:02:02,551
+This time,
+
+37
+00:02:02,551 --> 00:02:07,293
+the same search returns the promoted Collective Memory (0.9996),
+
+38
+00:02:07,293 --> 00:02:10,775
+the past conversation (0.9964) and the runbook.
+
+39
+00:02:10,775 --> 00:02:14,109
+Resolver drafts the exact fix with citations.
+
+40
+00:02:14,109 --> 00:02:18,480
+Policy QA checks the tone and refund rules — and passes it.
+
+41
+00:02:19,350 --> 00:02:21,183
+The answer is fully cited:
+
+42
+00:02:21,183 --> 00:02:24,707
+Collective Memory, past conversation, and runbook.
+
+43
+00:02:24,707 --> 00:02:27,668
+Resolved in 4.6 seconds — no human needed.
+
+44
+00:02:30,350 --> 00:02:33,829
+Because Meko sends back only the relevant slice,
+
+45
+00:02:33,829 --> 00:02:37,815
+Ticket #1 uses 515 tokens instead of 1,588 — a 68% cut.
+
+46
+00:02:37,815 --> 00:02:40,569
+Ticket #2 retrieves a few more chunks:
+
+47
+00:02:40,569 --> 00:02:42,816
+1,366 tokens instead of 1,909 —
+
+48
+00:02:42,816 --> 00:02:47,020
+and Meko itself reports 7,800 tokens saved on that lookup.
+
+49
+00:02:47,020 --> 00:02:51,731
+Every answer is auditable: what was retrieved, what was promoted,
+
+50
+00:02:51,731 --> 00:02:54,340
+and why the agent answered that way.
+
+51
+00:02:55,250 --> 00:02:59,229
+RecallDesk fits any support team drowning in repeat tickets —
+
+52
+00:02:59,229 --> 00:03:00,926
+e-commerce, SaaS, fintech.
+
+53
+00:03:00,926 --> 00:03:03,600
+Each customer team gets its own datapack,
+
+54
+00:03:03,600 --> 00:03:06,992
+with human-approved promotion and full audit trails.
+
+55
+00:03:07,850 --> 00:03:13,314
+RecallDesk — built on Meko. One agent learns. Every agent knows.

@@ -13,6 +13,13 @@ RecallDesk is a multi-agent customer-support desk built on [Meko](https://mekoda
 
 **The loop:** Ticket #1 (new UPI failure) → Resolver finds only the general runbook → gap flagged → human resolves → Curator saves + promotes the lesson to Collective Memory. Ticket #2 (same root cause, new session / Agent B) → one `context_search` returns the promoted Collective Memory, the past conversation and the runbook → resolved automatically with citations.
 
+## Demo video, pitch deck & submission
+
+- **Demo video (3:14, 1080p, English narration + burned-in subtitles):** [`demo/RecallDesk_ContextCon_demo.mp4`](demo/RecallDesk_ContextCon_demo.mp4) · [`demo/RecallDesk_ContextCon_demo.srt`](demo/RecallDesk_ContextCon_demo.srt)
+- **Pitch deck (PDF, 12 slides):** [`docs/RecallDesk_ContextCon_pitch_deck.pdf`](docs/RecallDesk_ContextCon_pitch_deck.pdf)
+- **Screenshots from the live Meko Cloud run:** [`docs/screenshot-ticket1.png`](docs/screenshot-ticket1.png) · [`docs/screenshot-ticket2.png`](docs/screenshot-ticket2.png) · [`docs/screenshot-metrics.png`](docs/screenshot-metrics.png)
+- **ContextCon 2027 · Theme 02 — Never Solve It Twice.** Judging criteria: Use of Meko 30% · Impact & usefulness 25% · Technical execution 20% · Innovation 15% · Presentation 10%.
+
 ## Quick start (offline mock — zero setup)
 
 Requires Node.js ≥ 20. No npm dependencies.
